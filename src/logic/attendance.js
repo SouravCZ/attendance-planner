@@ -103,3 +103,63 @@ export function formatPct(value) {
   }
   return `${Number(value.toFixed(2))}%`;
 }
+
+export function calculateClassProjection(stats, weight = 1, currentMark = null) {
+  if (!stats) {
+    return { attendPct: null, skipPct: null, diffPct: null };
+  }
+  const w = Number(weight) > 0 ? Number(weight) : 1;
+  const { A, R, T } = stats;
+
+  let attendNum = A + R;
+  let skipNum = A + R - w;
+  let denom = T;
+
+  if (currentMark === 'present') {
+    attendNum = A + R;
+    skipNum = A - w + R;
+    denom = T;
+  } else if (currentMark === 'absent') {
+    attendNum = A + w + R;
+    skipNum = A + R;
+    denom = T;
+  } else if (currentMark === 'cancelled') {
+    attendNum = A + R + w;
+    skipNum = A + R;
+    denom = T + w;
+  }
+
+  if (denom <= 0) {
+    return { attendPct: null, skipPct: null, diffPct: null };
+  }
+
+  const attendPct = (attendNum / denom) * 100;
+  const skipPct = (skipNum / denom) * 100;
+  const diffPct = skipPct - attendPct;
+
+  return { attendPct, skipPct, diffPct };
+}
+
+export function sortSubjectsRiskiestFirst(subjects = [], subjectStatsMap = {}) {
+  return [...subjects].sort((a, b) => {
+    const sa = subjectStatsMap[a.id];
+    const sb = subjectStatsMap[b.id];
+    const aHasAny = Boolean(sa && (sa.T > 0 || sa.hasData));
+    const bHasAny = Boolean(sb && (sb.T > 0 || sb.hasData));
+
+    if (aHasAny && !bHasAny) return -1;
+    if (!aHasAny && bHasAny) return 1;
+    if (!aHasAny && !bHasAny) return a.name.localeCompare(b.name);
+
+    if (sa.skipBudget !== sb.skipBudget) {
+      return sa.skipBudget - sb.skipBudget;
+    }
+
+    const aPct = sa.currentPercentage ?? Number.POSITIVE_INFINITY;
+    const bPct = sb.currentPercentage ?? Number.POSITIVE_INFINITY;
+    if (aPct !== bPct) {
+      return aPct - bPct;
+    }
+    return a.name.localeCompare(b.name);
+  });
+}

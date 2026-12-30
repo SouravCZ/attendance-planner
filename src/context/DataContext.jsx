@@ -16,6 +16,8 @@ export function makeId(prefix = 'id') {
 
 export function DataProvider({ children }) {
   const [state, setState] = useState(() => loadState());
+  const [lastBulkUndo, setLastBulkUndo] = useState(null);
+  const [uploadedFiles, setUploadedFiles] = useState({ routine: null, holiday: null });
   const today = getTodayLocal();
 
   useEffect(() => {
@@ -56,6 +58,7 @@ export function DataProvider({ children }) {
   }, [sessions, today, state.marks]);
 
   const setMark = (sessionId, status) => {
+    setLastBulkUndo(null);
     setState((prev) => {
       const nextMarks = { ...prev.marks };
       if (!status) {
@@ -64,6 +67,64 @@ export function DataProvider({ children }) {
         nextMarks[sessionId] = status;
       }
       return { ...prev, marks: nextMarks };
+    });
+  };
+
+  const setBulkMarks = (sessionIds, status, label) => {
+    if (!sessionIds || sessionIds.length === 0) return;
+    setState((prev) => {
+      const previousSubset = {};
+      const nextMarks = { ...prev.marks };
+      for (const id of sessionIds) {
+        previousSubset[id] = prev.marks[id] ?? null;
+        if (!status) {
+          delete nextMarks[id];
+        } else {
+          nextMarks[id] = status;
+        }
+      }
+      setLastBulkUndo({ label, previousSubset });
+      return { ...prev, marks: nextMarks };
+    });
+  };
+
+  const undoBulkMark = () => {
+    if (!lastBulkUndo) return;
+    const { previousSubset } = lastBulkUndo;
+    setState((prev) => {
+      const nextMarks = { ...prev.marks };
+      for (const [id, oldStatus] of Object.entries(previousSubset)) {
+        if (!oldStatus) {
+          delete nextMarks[id];
+        } else {
+          nextMarks[id] = oldStatus;
+        }
+      }
+      return { ...prev, marks: nextMarks };
+    });
+    setLastBulkUndo(null);
+  };
+
+  const setUploadedFile = (kind, file) => {
+    setUploadedFiles((prev) => {
+      const old = prev[kind];
+      if (old?.previewUrl) {
+        URL.revokeObjectURL(old.previewUrl);
+      }
+      if (!file) {
+        return { ...prev, [kind]: null };
+      }
+      const isImage = file.type.startsWith('image/');
+      return {
+        ...prev,
+        [kind]: {
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          isImage,
+          previewUrl: isImage ? URL.createObjectURL(file) : null,
+        },
+      };
     });
   };
 
@@ -226,7 +287,12 @@ export function DataProvider({ children }) {
     sessions,
     subjectStatsMap,
     unmarkedPastCount,
+    lastBulkUndo,
+    uploadedFiles,
     setMark,
+    setBulkMarks,
+    undoBulkMark,
+    setUploadedFile,
     updateSemester,
     addSubject,
     updateSubject,

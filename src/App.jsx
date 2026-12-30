@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import NavBar from './components/NavBar.jsx';
 import { DataProvider, useData } from './context/DataContext.jsx';
-import History from './pages/History.jsx';
 import LeavePlanner from './pages/LeavePlanner.jsx';
 import Setup from './pages/Setup.jsx';
-import Subjects from './pages/Subjects.jsx';
 import Today from './pages/Today.jsx';
 
 function AppShell() {
-  const [activeTab, setActiveTab] = useState('today');
+  const [activeTab, setActiveTab] = useState('home');
   const { state, unmarkedPastCount } = useData();
 
   return (
@@ -25,10 +23,8 @@ function AppShell() {
       </header>
 
       <main className="app-main">
-        {activeTab === 'today' && <Today onNavigate={setActiveTab} />}
-        {activeTab === 'subjects' && <Subjects onNavigate={setActiveTab} />}
-        {activeTab === 'leave' && <LeavePlanner />}
-        {activeTab === 'history' && <History />}
+        {activeTab === 'home' && <Today onNavigate={setActiveTab} />}
+        {activeTab === 'plan' && <LeavePlanner onNavigate={setActiveTab} />}
         {activeTab === 'setup' && <Setup />}
       </main>
 

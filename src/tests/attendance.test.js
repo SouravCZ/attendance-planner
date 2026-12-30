@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateClassProjection,
   calculateSubjectAttendance,
   formatPct,
   getClassSkipLabel,
+  sortSubjectsRiskiestFirst,
 } from '../logic/attendance.js';
 import { simulateLeave } from '../logic/simulate.js';
 
@@ -161,5 +163,65 @@ describe('calculateSubjectAttendance', () => {
     expect(sim[0].beforeProjectedPct).toBeCloseTo(100, 5);
     expect(sim[0].afterProjectedPct).toBeCloseTo(70, 5);
     expect(sim[0].reachableAfter).toBe(false);
+    expect(sim[0].neededWeight).toBeNull();
+    expect(sim[0].mustAttendClasses).toEqual([]);
+  });
+
+  it('lists upcoming classes that must be attended when leave is possible', () => {
+    const subject = { id: 'sub7', name: 'Algorithms' };
+    const sessions = [
+      { id: 'c1', date: '2026-03-06', time: '09:00', subjectId: 'sub7', weight: 1 },
+      { id: 'c2', date: '2026-03-07', time: '09:00', subjectId: 'sub7', weight: 1 },
+      { id: 'c3', date: '2026-03-08', time: '09:00', subjectId: 'sub7', weight: 1 },
+      { id: 'c4', date: '2026-03-09', time: '09:00', subjectId: 'sub7', weight: 1 },
+    ];
+
+    // Baseline: held 6, attended 5. Remaining: 4 -> T = 10, required = ceil(7.5) = 8.
+    // Skip c1 (wt 1): afterBudget = 5 + 4 - 8 - 1 = 0 -> reachable, needs 3 more (8 - 5 = 3).
+    const sim = simulateLeave({
+      dates: ['2026-03-06'],
+      sessions,
+      marks: {},
+      subjects: [subject],
+      baselines: { sub7: { held: 6, attended: 5, asOfDate: '2026-03-01' } },
+      minPercentage: 75,
+      today: '2026-03-05',
+    });
+
+    expect(sim).toHaveLength(1);
+    expect(sim[0].reachableAfter).toBe(true);
+    expect(sim[0].neededWeight).toBe(3);
+    expect(sim[0].mustAttendClasses.map((c) => c.id)).toEqual(['c2', 'c3', 'c4']);
+  });
+
+  it('calculates per-class attend vs skip projection and difference', () => {
+    const stats = { A: 7, R: 3, T: 10 };
+    const proj = calculateClassProjection(stats, 1, null);
+    expect(proj.attendPct).toBeCloseTo(100, 5);
+    expect(proj.skipPct).toBeCloseTo(90, 5);
+    expect(proj.diffPct).toBeCloseTo(-10, 5);
+
+    const labProj = calculateClassProjection(stats, 2, null);
+    expect(labProj.attendPct).toBeCloseTo(100, 5);
+    expect(labProj.skipPct).toBeCloseTo(80, 5);
+    expect(labProj.diffPct).toBeCloseTo(-20, 5);
+  });
+
+  it('sorts subjects riskiest first by skip budget', () => {
+    const subjects = [
+      { id: 'safe', name: 'Safe Sub' },
+      { id: 'nodata', name: 'Empty Sub' },
+      { id: 'risky', name: 'Risky Sub' },
+      { id: 'unreach', name: 'Unreachable Sub' },
+    ];
+    const map = {
+      safe: { T: 20, hasData: true, skipBudget: 5, currentPercentage: 85 },
+      nodata: { T: 0, hasData: false, skipBudget: 0, currentPercentage: null },
+      risky: { T: 20, hasData: true, skipBudget: 1, currentPercentage: 72 },
+      unreach: { T: 20, hasData: true, skipBudget: -2, currentPercentage: 50 },
+    };
+
+    const sorted = sortSubjectsRiskiestFirst(subjects, map);
+    expect(sorted.map((s) => s.id)).toEqual(['unreach', 'risky', 'safe', 'nodata']);
   });
 });

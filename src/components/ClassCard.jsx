@@ -1,5 +1,9 @@
 import StatusBadge from './StatusBadge.jsx';
-import { formatPct, getClassSkipLabel } from '../logic/attendance.js';
+import {
+  calculateClassProjection,
+  formatPct,
+  getClassSkipLabel,
+} from '../logic/attendance.js';
 
 export default function ClassCard({
   session,
@@ -20,6 +24,17 @@ export default function ClassCard({
           ? 'Cancelled'
           : null;
 
+  const { attendPct, skipPct, diffPct } = calculateClassProjection(
+    stats,
+    session.weight,
+    mark || null
+  );
+
+  const formattedDiff =
+    diffPct === null
+      ? null
+      : `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%`;
+
   return (
     <article className="card class-card">
       <div className="class-card-top">
@@ -29,8 +44,8 @@ export default function ClassCard({
             {subject?.code && <span className="muted-code">{subject.code}</span>}
           </div>
           <div className="class-meta">
-            {session.time ? <span>{session.time}</span> : <span>Time unset</span>}
-            <span>Weight: {session.weight}</span>
+            <span>{session.time || 'Time unset'}</span>
+            <span>Wt {session.weight}</span>
             {session.source === 'extra' && (
               <span className="tag-chip">{session.label || 'Extra class'}</span>
             )}
@@ -44,19 +59,16 @@ export default function ClassCard({
         </div>
       </div>
 
-      {stats && (
-        <div className="class-stats-line">
-          <span>Current: {formatPct(stats.currentPercentage)}</span>
+      {stats && attendPct !== null && skipPct !== null && (
+        <div className="projection-line">
           <span>
-            Budget:{' '}
-            <strong className={stats.skipBudget < 0 ? 'text-danger' : ''}>
-              {stats.skipBudget}
-            </strong>
+            Attend: <strong>{formatPct(attendPct)}</strong>
           </span>
-          {!markLabel && stats.isReachable && (
-            <span>
-              If skipped: <strong>{stats.skipBudget - session.weight}</strong>
-            </span>
+          <span>
+            Skip: <strong>{formatPct(skipPct)}</strong>
+          </span>
+          {formattedDiff && (
+            <span className="muted-diff">({formattedDiff})</span>
           )}
         </div>
       )}
@@ -65,7 +77,7 @@ export default function ClassCard({
         <div className="mark-actions" role="group" aria-label={`Mark ${subject?.name || 'class'}`}>
           <button
             type="button"
-            className={`btn btn-sm ${mark === 'present' ? 'btn-present active' : ''}`}
+            className={`btn btn-tap ${mark === 'present' ? 'btn-present active' : ''}`}
             aria-pressed={mark === 'present'}
             onClick={() => onMark(session.id, mark === 'present' ? null : 'present')}
           >
@@ -73,7 +85,7 @@ export default function ClassCard({
           </button>
           <button
             type="button"
-            className={`btn btn-sm ${mark === 'absent' ? 'btn-absent active' : ''}`}
+            className={`btn btn-tap ${mark === 'absent' ? 'btn-absent active' : ''}`}
             aria-pressed={mark === 'absent'}
             onClick={() => onMark(session.id, mark === 'absent' ? null : 'absent')}
           >
@@ -81,7 +93,7 @@ export default function ClassCard({
           </button>
           <button
             type="button"
-            className={`btn btn-sm ${mark === 'cancelled' ? 'btn-cancelled active' : ''}`}
+            className={`btn btn-tap ${mark === 'cancelled' ? 'btn-cancelled active' : ''}`}
             aria-pressed={mark === 'cancelled'}
             onClick={() => onMark(session.id, mark === 'cancelled' ? null : 'cancelled')}
           >

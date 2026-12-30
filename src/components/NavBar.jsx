@@ -1,8 +1,6 @@
 const TABS = [
-  { id: 'today', label: 'Today' },
-  { id: 'subjects', label: 'Subjects' },
-  { id: 'leave', label: 'Leave' },
-  { id: 'history', label: 'History' },
+  { id: 'home', label: 'Home' },
+  { id: 'plan', label: 'Plan' },
   { id: 'setup', label: 'Setup' },
 ];
 
@@ -20,7 +18,7 @@ export default function NavBar({ activeTab, onChangeTab, unmarkedPastCount }) {
             onClick={() => onChangeTab(tab.id)}
           >
             <span>{tab.label}</span>
-            {tab.id === 'history' && unmarkedPastCount > 0 && (
+            {tab.id === 'home' && unmarkedPastCount > 0 && (
               <span className="nav-pill" title={`${unmarkedPastCount} unmarked past classes`}>
                 {unmarkedPastCount}
               </span>

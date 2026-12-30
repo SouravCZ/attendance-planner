@@ -42,6 +42,22 @@ export function simulateLeave({
       stats.T > 0 ? ((stats.A + stats.R) / stats.T) * 100 : null;
     const afterProjectedPct =
       stats.T > 0 ? ((stats.A + stats.R - skippedWeight) / stats.T) * 100 : null;
+    const reachableAfter = afterBudget >= 0;
+
+    const otherFutureSessions = subjectSessions.filter(
+      (s) => s.date >= today && !marks[s.id] && !dateSet.has(s.date)
+    );
+
+    const neededWeight = reachableAfter ? Math.max(0, stats.required - stats.A) : null;
+    const mustAttendClasses = [];
+    if (reachableAfter && neededWeight > 0) {
+      let acc = 0;
+      for (const s of otherFutureSessions) {
+        if (acc >= neededWeight) break;
+        mustAttendClasses.push(s);
+        acc += Number(s.weight) > 0 ? Number(s.weight) : 1;
+      }
+    }
 
     results.push({
       subject,
@@ -51,7 +67,10 @@ export function simulateLeave({
       afterBudget,
       beforeProjectedPct,
       afterProjectedPct,
-      reachableAfter: afterBudget >= 0,
+      reachableAfter,
+      neededWeight,
+      remainingOtherCount: otherFutureSessions.length,
+      mustAttendClasses,
     });
   }
 
