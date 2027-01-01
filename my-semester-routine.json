@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "exportedAt": "2027-01-01T08:36:00.000Z",
+  "data": {
+    "semester": {
+      "name": "Semester VI (Spring 2027)",
+      "startDate": "2027-01-02",
+      "lastClassDate": "2027-04-30",
+      "minPercentage": 75
+    },
+    "subjects": [
+      { "id": "sub-os-lab", "name": "Operating System Lab", "code": "CSE12156" },
+      { "id": "sub-os", "name": "Operating Systems", "code": "CSE11150" },
+      { "id": "sub-dar-lab", "name": "Data Analytics and Reporting Lab", "code": "CSE12197" },
+      { "id": "sub-dar", "name": "Data Analytics and Reporting", "code": "CSE11196" },
+      { "id": "sub-iml", "name": "Introduction to Machine Learning", "code": "CSE11206" },
+      { "id": "sub-iml-lab", "name": "Introduction to Machine Learning Lab", "code": "CSE12207" },
+      { "id": "sub-fssd", "name": "FSSD", "code": "" },
+      { "id": "sub-fssdl", "name": "FSSDL", "code": "" },
+      { "id": "sub-oe1", "name": "Open Elective-I", "code": "" },
+      { "id": "sub-ssa", "name": "Soft Skills and Aptitude V", "code": "CLL11105" },
+      { "id": "sub-mini", "name": "MINIPROJECT III", "code": "CSE14144" }
+    ],
+    "routine": [
+      { "id": "mon-p1-2", "weekday": 1, "time": "09:30", "subjectId": "sub-os-lab", "weight": 2 },
+      { "id": "mon-p3", "weekday": 1, "time": "11:30", "subjectId": "sub-fssd", "weight": 1 },
+      { "id": "mon-p6", "weekday": 1, "time": "14:30", "subjectId": "sub-oe1", "weight": 1 },
+      { "id": "mon-p7-8", "weekday": 1, "time": "15:30", "subjectId": "sub-dar-lab", "weight": 2 },
+
+      { "id": "tue-p1", "weekday": 2, "time": "09:30", "subjectId": "sub-dar", "weight": 1 },
+      { "id": "tue-p2", "weekday": 2, "time": "10:30", "subjectId": "sub-mini", "weight": 1 },
+      { "id": "tue-p3", "weekday": 2, "time": "11:30", "subjectId": "sub-mini", "weight": 1 },
+      { "id": "tue-p4", "weekday": 2, "time": "12:30", "subjectId": "sub-os", "weight": 1 },
+      { "id": "tue-p6", "weekday": 2, "time": "14:30", "subjectId": "sub-dar", "weight": 1 },
+      { "id": "tue-p7-8", "weekday": 2, "time": "15:30", "subjectId": "sub-fssdl", "weight": 2 },
+
+      { "id": "wed-p1", "weekday": 3, "time": "09:30", "subjectId": "sub-iml", "weight": 1 },
+      { "id": "wed-p2", "weekday": 3, "time": "10:30", "subjectId": "sub-iml", "weight": 1 },
+      { "id": "wed-p3", "weekday": 3, "time": "11:30", "subjectId": "sub-ssa", "weight": 1 },
+      { "id": "wed-p4", "weekday": 3, "time": "12:30", "subjectId": "sub-mini", "weight": 1 },
+      { "id": "wed-p6", "weekday": 3, "time": "14:30", "subjectId": "sub-oe1", "weight": 1 },
+      { "id": "wed-p7", "weekday": 3, "time": "15:30", "subjectId": "sub-dar", "weight": 1 },
+
+      { "id": "thu-p1", "weekday": 4, "time": "09:30", "subjectId": "sub-iml", "weight": 1 },
+      { "id": "thu-p2-3", "weekday": 4, "time": "10:30", "subjectId": "sub-iml-lab", "weight": 2 },
+      { "id": "thu-p4", "weekday": 4, "time": "12:30", "subjectId": "sub-fssd", "weight": 1 },
+      { "id": "thu-p6", "weekday": 4, "time": "14:30", "subjectId": "sub-oe1", "weight": 1 },
+      { "id": "thu-p7", "weekday": 4, "time": "15:30", "subjectId": "sub-os", "weight": 1 },
+
+      { "id": "fri-p1", "weekday": 5, "time": "09:30", "subjectId": "sub-fssd", "weight": 1 },
+      { "id": "fri-p2", "weekday": 5, "time": "10:30", "subjectId": "sub-ssa", "weight": 1 },
+      { "id": "fri-p3", "weekday": 5, "time": "11:30", "subjectId": "sub-os", "weight": 1 },
+      { "id": "fri-p6", "weekday": 5, "time": "14:30", "subjectId": "sub-mini", "weight": 1 },
+      { "id": "fri-p7", "weekday": 5, "time": "15:30", "subjectId": "sub-mini", "weight": 1 }
+    ],
+    "holidays": [],
+    "baselines": {
+      "sub-os-lab": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-os": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-dar-lab": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-dar": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-iml": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-iml-lab": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-fssd": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-fssdl": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-oe1": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-ssa": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" },
+      "sub-mini": { "held": 0, "attended": 0, "asOfDate": "2027-01-01" }
+    },
+    "extraClasses": [],
+    "swappedDays": [],
+    "marks": {}
+  }
+}
